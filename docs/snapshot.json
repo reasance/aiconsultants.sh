@@ -1,24 +1,24 @@
 {
   "project": "ai-consultants",
   "status": "released",
-  "capturedAt": "2026-11-25",
-  "benchmarkSnapshot": "2026-11-25",
+  "capturedAt": "2026-12-07",
+  "benchmarkSnapshot": "2026-12-07",
   "benchmarkVersion": "5.0.2",
-  "publishedNpmVersion": "5.11.0",
+  "publishedNpmVersion": "5.12.0",
   "sourceBranch": "main",
-  "sourceHead": "23f181ae15491dafd64ea81dc1192b99b82135aa",
+  "sourceHead": "b34986ab0ecbedc05d27d8ac3aa736d4b7e53917",
   "sourceDirty": false,
   "files": {
     "docs/MODEL_BENCHMARKS.md": {
-      "sha256": "a3be6a6b5bb846d0fc814be360305755960c652209fb19ab32da5a598e578ba8",
+      "sha256": "9d93c4bafee58777cd3ec9470c584ecd3fecd7d59fefc6a20034f3d5d09997e7",
       "page": "/docs/"
     },
     "README.md": {
-      "sha256": "46ae04ad6d9c6df16519259e0fc0e4cfef8a84f916aaa9d8b2ac397a007f36a7",
+      "sha256": "1479376af487ffca38d297724c77b82ea4db16a3e01c04a4622e2eea6644d580",
       "page": "/docs/overview.html"
     },
     "docs/SETUP.md": {
-      "sha256": "84048489479106274d43b516c1e4f424d7cc35569ed1e56ec5c4ba82d3a5b96a",
+      "sha256": "7f61d9d7d0f7de63e6a4b4a20a3704a6cb547fe39e3e61eb7665419c8dc3f6ab",
       "page": "/docs/setup.html"
     },
     "references/configuration.md": {
@@ -34,7 +34,7 @@
       "page": "/docs/recipes.html"
     },
     "CHANGELOG.md": {
-      "sha256": "5117726831a2bf71724e27916dc66a520f8aae03873cd6718e827735a288fc35",
+      "sha256": "d1ac4dfecb374340976a39310f60d52c621dfbbbace65fb7b91211c622f8821a",
       "page": "/docs/changelog.html"
     }
   }

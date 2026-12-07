@@ -676,7 +676,7 @@
         }
     </style>
 <style>.preview{padding-top:48px;padding-bottom:80px;max-width:960px}.preview nav{margin:24px 0;line-height:2}.preview article{line-height:1.7;overflow-wrap:anywhere}.preview h1{font-size:2.5rem;line-height:1.2}.preview h2,.preview h3{margin:36px 0 14px}.preview p,.preview ul,.preview ol,.preview blockquote{margin:16px 0}.preview ul,.preview ol{padding-left:24px}.preview pre{overflow:auto;padding:16px;border:1px solid var(--border);margin:16px 0;white-space:pre}.preview table{border-collapse:collapse;min-width:600px;font-size:14px}.preview th,.preview td{padding:10px;text-align:left;border-bottom:1px solid var(--border)}.preview .table-scroll{overflow-x:auto}.preview blockquote{border-left:2px solid var(--text-muted);padding-left:16px}.preview a{text-decoration:underline}.preview code{font-size:.9em}.preview pre code{font-size:13px}</style>    <link rel="stylesheet" href="/site-tokens.css">
-</head><body><a class="skip-link" href="#main">Skip to content</a><main id="main" class="container preview"><a href="/">← ai-consultants</a><nav aria-label="Documentation"><a href="/docs/">Models and benchmarks</a> · <a href="/docs/overview.html">Project overview</a> · <a href="/docs/setup.html" aria-current="page">Setup</a> · <a href="/docs/configuration.html">Configuration</a> · <a href="/docs/routing.html">Smart routing</a> · <a href="/docs/recipes.html">Qwen4 setup</a> · <a href="/docs/changelog.html">Changelog</a></nav><article><p>Documentation for <a href="https://github.com/reasance/ai-consultants/releases/tag/v5.11.0">v5.11.0</a>. Benchmark snapshot: November 25, 2026, Artificial Analysis Intelligence Index v5.0.2.</p>
+</head><body><a class="skip-link" href="#main">Skip to content</a><main id="main" class="container preview"><a href="/">← ai-consultants</a><nav aria-label="Documentation"><a href="/docs/">Models and benchmarks</a> · <a href="/docs/overview.html">Project overview</a> · <a href="/docs/setup.html" aria-current="page">Setup</a> · <a href="/docs/configuration.html">Configuration</a> · <a href="/docs/routing.html">Smart routing</a> · <a href="/docs/recipes.html">Qwen4 setup</a> · <a href="/docs/changelog.html">Changelog</a></nav><article><p>Documentation for <a href="https://github.com/reasance/ai-consultants/releases/tag/v5.12.0">v5.12.0</a>. Benchmark snapshot: December 7, 2026, Artificial Analysis Intelligence Index v5.0.2.</p>
 <h1 id="ai-consultants-setup-guide">AI Consultants Setup Guide</h1>
 <p>This guide walks you through installing and configuring AI Consultants for various AI coding agents.</p>
 <hr />
@@ -942,6 +942,25 @@ export KIMI_REASONING_EFFORT=max   # reaches the CLI as KIMI_MODEL_THINKING_EFFO
 mmx auth login          # OAuth (browser); or: mmx auth login --api-key &lt;key&gt;</code></pre>
 <p>API mode is opt-in: set <code>MINIMAX_USE_API=true</code> with <code>MINIMAX_API_KEY</code>.</p>
 <p>Verify: <code>mmx --version</code></p>
+<h3 id="december-model-choices">December model choices</h3>
+<p>Set <code>GLM_MODEL=glm-5.4</code> with a Z.ai Coding Plan key in
+<code>GLM_API_KEY</code>. The documented API efforts are
+<code>low</code>, <code>high</code>, and <code>max</code>. Set
+<code>MINIMAX_MODEL=MiniMax-M4</code> to select M4. The M Plan supports
+it through <code>mmx</code>, or you can explicitly enable the metered
+API with <code>MINIMAX_USE_API=true</code> and
+<code>MINIMAX_API_KEY</code>.</p>
+<p>For Qwen4 35B A3B, select the Singapore pay-as-you-go endpoint
+explicitly. Set <code>QWEN3_API_KEY</code> privately to your Singapore
+QwenCloud API key.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QWEN3_MODEL</span><span class="op">=</span>qwen4-35b-a3b</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QWEN3_USE_API</span><span class="op">=</span>true</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QWEN3_API_URL</span><span class="op">=</span>https://ap-southeast-1.maas.qwencloudapi.com/compatible-mode/v1/chat/completions</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">QWEN3_FORMAT</span><span class="op">=</span>openai</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">unset</span> <span class="va">QWEN3_REASONING_EFFORT</span></span></code></pre></div>
+<p>See <a href="/docs/">model benchmarks</a> for AA's
+evaluated settings and costs.</p>
 <h3 id="meta-muse-code-cli-or-meta-model-api---v55">Meta (Muse Code CLI or Meta Model API) - v5.5</h3>
 <p>Meta is opt-in. Install Muse Code and sign in once (browser sign-in or an API key); a Muse Code subscription or pay-as-you-go both work:</p>
 <pre class="bash"><code>curl -fsSL https://dev.meta.ai/install.sh | sh
@@ -1222,7 +1241,7 @@ ai-consultants configure --advanced
 # Parameter discovery and safe preview
 ai-consultants configure --show-parameters
 ai-consultants configure --dry-run</code></pre>
-<p>Existing custom values and credentials are preserved automatically; availability-derived <code>ENABLE_*</code> flags are refreshed and can be pinned with <code>--set</code>. Unless <code>--force</code> is supplied, the previous file is retained as a timestamped mode-600 backup. Automatically selected <code>*_USE_API</code> modes carry an <code># ai-consultants:auto</code> marker, so rerunning the command can react to installed or removed CLIs and new credentials. Unmarked modes, environment values, and <code>--set</code> remain user pins. The configurator uses the complete <a href="https://github.com/reasance/ai-consultants/blob/v5.11.0/.env.example"><code>.env.example</code></a> contract, so advanced parameters are also accepted through repeatable <code>--set KEY=VALUE</code> arguments.</p>
+<p>Existing custom values and credentials are preserved automatically; availability-derived <code>ENABLE_*</code> flags are refreshed and can be pinned with <code>--set</code>. Unless <code>--force</code> is supplied, the previous file is retained as a timestamped mode-600 backup. Automatically selected <code>*_USE_API</code> modes carry an <code># ai-consultants:auto</code> marker, so rerunning the command can react to installed or removed CLIs and new credentials. Unmarked modes, environment values, and <code>--set</code> remain user pins. The configurator uses the complete <a href="https://github.com/reasance/ai-consultants/blob/v5.12.0/.env.example"><code>.env.example</code></a> contract, so advanced parameters are also accepted through repeatable <code>--set KEY=VALUE</code> arguments.</p>
 <p>Do not place API keys in <code>--set</code> arguments: command lines can be retained in shell history or observed by other local processes. Use <code>--interactive</code>, <code>--advanced</code>, or exported environment variables for credentials.</p>
 <h3 id="using-env-file">Using .env file</h3>
 <pre class="bash"><code>mkdir -p &quot;${XDG_CONFIG_HOME:-$HOME/.config}/ai-consultants&quot;
@@ -1419,4 +1438,4 @@ less &quot;$output_dir/report.md&quot;</code></pre>
 <p>Configure migrates retired Flash 3.7 (and 3.6/3.5) values to the same-level 3.8 Flash, pinned or not; unrelated active models are preserved. For an explicit Flash API selection, use <code>gemini-3.8-flash</code>; its thinking levels are low/medium/high. Other explicit efforts fail before dispatch. With no effort setting, the provider’s API default is medium.</p>
 <p>Inventory discovery performed no inference. Separately authorized High/Low CLI smokes passed on 2026-09-28, using the named variant without –effort. This is capability-probed provenance, not provider content-model attestation. Prices are promotional estimates through 2026-12-31; see <a href="https://ai.google.dev/gemini-api/docs/latest-model">Google’s model guide</a>. The frozen P1.6 inputs remain unchanged.</p>
 <p>For Google GenerateContent accounting, output tokens include both <code>candidatesTokenCount</code> and <code>thoughtsTokenCount</code>. Input uses <code>promptTokenCount</code>, which already includes cached content. This avoids dropping billed thinking or adding cache tokens twice; it applies to the existing Google API path too. See <a href="https://ai.google.dev/api/generate-content">UsageMetadata</a>.</p>
-<p>For named Gemini 3.8 Flash High/Medium/Low CLI variants, leave <code>GEMINI_REASONING_EFFORT</code> unset: the level is selected by <code>GEMINI_MODEL</code>, and <code>agy</code> rejects an additional <code>--effort</code> for these variants. The CLI’s general help lists effort values for other supported model selections; it does not establish support for every model. Native API thinking remains separately configured with low/medium/high.</p></article><p><a href="/docs/snapshot.json">Snapshot provenance</a> · Published npm version: 5.11.0</p></main></body></html>
+<p>For named Gemini 3.8 Flash High/Medium/Low CLI variants, leave <code>GEMINI_REASONING_EFFORT</code> unset: the level is selected by <code>GEMINI_MODEL</code>, and <code>agy</code> rejects an additional <code>--effort</code> for these variants. The CLI’s general help lists effort values for other supported model selections; it does not establish support for every model. Native API thinking remains separately configured with low/medium/high.</p></article><p><a href="/docs/snapshot.json">Snapshot provenance</a> · Published npm version: 5.12.0</p></main></body></html>
