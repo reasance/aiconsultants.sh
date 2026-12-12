@@ -676,534 +676,642 @@
         }
     </style>
 <style>.preview{padding-top:48px;padding-bottom:80px;max-width:960px}.preview nav{margin:24px 0;line-height:2}.preview article{line-height:1.7;overflow-wrap:anywhere}.preview h1{font-size:2.5rem;line-height:1.2}.preview h2,.preview h3{margin:36px 0 14px}.preview p,.preview ul,.preview ol,.preview blockquote{margin:16px 0}.preview ul,.preview ol{padding-left:24px}.preview pre{overflow:auto;padding:16px;border:1px solid var(--border);margin:16px 0;white-space:pre}.preview table{border-collapse:collapse;min-width:600px;font-size:14px}.preview th,.preview td{padding:10px;text-align:left;border-bottom:1px solid var(--border)}.preview .table-scroll{overflow-x:auto}.preview blockquote{border-left:2px solid var(--text-muted);padding-left:16px}.preview a{text-decoration:underline}.preview code{font-size:.9em}.preview pre code{font-size:13px}</style>    <link rel="stylesheet" href="/site-tokens.css">
-</head><body><a class="skip-link" href="#main">Skip to content</a><main id="main" class="container preview"><a href="/">← ai-consultants</a><nav aria-label="Documentation"><a href="/docs/">Models and benchmarks</a> · <a href="/docs/overview.html">Project overview</a> · <a href="/docs/setup.html">Setup</a> · <a href="/docs/configuration.html" aria-current="page">Configuration</a> · <a href="/docs/routing.html">Smart routing</a> · <a href="/docs/recipes.html">Qwen4 setup</a> · <a href="/docs/changelog.html">Changelog</a></nav><article><p>Documentation for <a href="https://github.com/reasance/ai-consultants/releases/tag/v5.12.0">v5.12.0</a>. Benchmark snapshot: December 7, 2026, Artificial Analysis Intelligence Index v5.0.2.</p>
-<h1 id="ai-consultants---full-configuration-reference">AI Consultants - Full Configuration Reference</h1>
+</head><body><a class="skip-link" href="#main">Skip to content</a><main id="main" class="container preview"><a href="/">← ai-consultants</a><nav aria-label="Documentation"><a href="/docs/">Models and benchmarks</a> · <a href="/docs/overview.html">Project overview</a> · <a href="/docs/setup.html">Setup</a> · <a href="/docs/configuration.html" aria-current="page">Configuration</a> · <a href="/docs/routing.html">Smart routing</a> · <a href="/docs/recipes.html">Qwen4 setup</a> · <a href="/docs/changelog.html">Changelog</a></nav><article><p>Documentation for <a href="https://github.com/reasance/ai-consultants/releases/tag/v5.13.0">v5.13.0</a>. Benchmark snapshot: December 12, 2026, Artificial Analysis Intelligence Index v5.0.2.</p>
+<h1 id="ai-consultants---full-configuration-reference">AI Consultants -
+Full Configuration Reference</h1>
 <p>Configuration sources, in order of precedence (highest wins):</p>
-<ol>
-<li><strong>CLI flags</strong> — <code>--preset</code>, <code>--strategy</code>, etc.</li>
-<li><strong>Existing env vars</strong> — <code>export FOO=bar</code> before invoking</li>
-<li><strong>User config dir</strong> (v2.12+) — <code>~/.config/ai-consultants/{config.sh,.env}</code></li>
-<li><strong><code>config.sh</code> defaults</strong> — the <code>${VAR:-default}</code> fallbacks</li>
+<ol type="1">
+<li><strong>CLI flags</strong> — <code>--preset</code>,
+<code>--strategy</code>, etc.</li>
+<li><strong>Existing env vars</strong> — <code>export FOO=bar</code>
+before invoking</li>
+<li><strong>User config dir</strong> (v2.12+) —
+<code>~/.config/ai-consultants/{config.sh,.env}</code></li>
+<li><strong><code>config.sh</code> defaults</strong> — the
+<code>${VAR:-default}</code> fallbacks</li>
 <li><strong>Hardcoded defaults</strong> in individual scripts</li>
 </ol>
-<p>For goal-oriented, copy-paste configurations, start with
-<a href="/docs/recipes.html"><code>docs/RECIPES.md</code></a>. This file is the variable reference;
-<a href="https://github.com/reasance/ai-consultants/blob/v5.12.0/scripts/config.sh"><code>scripts/config.sh</code></a> is the executable source of truth.</p>
+<p>For goal-oriented, copy-paste configurations, start with <a
+href="/docs/recipes.html"><code>docs/RECIPES.md</code></a>. This file is
+the variable reference; <a
+href="https://github.com/reasance/ai-consultants/blob/v5.13.0/scripts/config.sh"><code>scripts/config.sh</code></a> is the
+executable source of truth.</p>
 <h2 id="automatic-configurator">Automatic Configurator</h2>
-<p>The public configurator detects all 11 supported consultants, chooses CLI or API
-transport from the available CLI binaries and credentials, and writes the
-persistent XDG configuration:</p>
-<pre><code class="language-bash">ai-consultants configure
-</code></pre>
-<p>It preserves existing custom values and secrets, refreshes <code>ENABLE_*</code> flags from
-detected availability, creates a timestamped backup, writes the result with mode
-<code>600</code>, and warns when fewer than two consultants are usable. Pin an availability
-decision with a final <code>--set ENABLE_&#x3C;NAME>=true|false</code> override.
-Automatically chosen <code>*_USE_API</code> modes are stored with an
-<code># ai-consultants:auto</code> marker and are recalculated on later runs. Remove the
-marker or use an environment variable/<code>--set</code> to pin a transport explicitly.
-It never performs a billed authentication probe; use <code>ai-consultants doctor --live</code> when you explicitly want a live provider check.</p>
-<pre><code class="language-bash"># Guided consultant and transport review
-ai-consultants configure --interactive
-
-# Review every supported persistent parameter
-ai-consultants configure --advanced
-
-# Fully automated, repeatable configuration
-ai-consultants configure \
-  --set DEFAULT_PRESET=security \
-  --set ENABLE_HEALTH_GATE=true \
-  --set QUORUM_ACTION=stop
-
-# Discover the exact accepted keys or preview without exposing secrets
-ai-consultants configure --show-parameters
-ai-consultants configure --dry-run
-</code></pre>
-<p><code>--set KEY=VALUE</code> is repeatable and fails closed for unknown or removed keys.
-Use the hidden interactive credential prompts (or exported environment variables)
-for API keys; command-line arguments may be visible in shell history and process
-inspection.
-Model defaults carry an <code># ai-consultants:default</code> marker. On rewrite,
-<code>configure</code> upgrades the exact historical defaults it generated, marked or
-unmarked, unless they are pinned: <code>CLAUDE_MODEL=claude-opus-4-8</code>/<code>claude-opus-5</code>
-to Opus 5.5, plus the previous Gemini (CLI and API), Codex, Mistral API, Qwen,
-GLM, Grok and DeepSeek defaults, and the fixed timeouts described under
-<a href="#timeouts-waiting-and-retries">Timeouts, Waiting and Retries</a>. An explicit
-model override supplied with <code>--set</code> is stored with <code># ai-consultants:pin</code>, so
-<code>--set CLAUDE_MODEL=claude-opus-5-5</code> keeps Opus 5.5 (the standard/medium
-target) as the default.
-Retired models (5.5.0, listed with their replacements under <code>retired_models</code>
-in <code>docs/cost_rates.json</code>) are replaced even when pinned: the marker is kept,
-the old value is recorded as <code>migrated-from=</code>, and <code>--set</code> refuses them. A
-retired or uncatalogued model selected at run time still runs, with a warning,
-and its cost is reported as unpriced.
-The exhaustive parameter contract is <a href="https://github.com/reasance/ai-consultants/blob/v5.12.0/.env.example"><code>.env.example</code></a>; the
-configurator derives its accepted keys from that template, while
-<a href="https://github.com/reasance/ai-consultants/blob/v5.12.0/scripts/config.sh"><code>scripts/config.sh</code></a> remains the runtime source of truth.
-A regression test fails when a persistent runtime default is missing from the
-configurator.</p>
+<p>The public configurator detects all 11 supported consultants, chooses
+CLI or API transport from the available CLI binaries and credentials,
+and writes the persistent XDG configuration:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-consultants</span> configure</span></code></pre></div>
+<p>It preserves existing custom values and secrets, refreshes
+<code>ENABLE_*</code> flags from detected availability, creates a
+timestamped backup, writes the result with mode <code>600</code>, and
+warns when fewer than two consultants are usable. Pin an availability
+decision with a final <code>--set ENABLE_&lt;NAME&gt;=true|false</code>
+override. Automatically chosen <code>*_USE_API</code> modes are stored
+with an <code># ai-consultants:auto</code> marker and are recalculated
+on later runs. Remove the marker or use an environment
+variable/<code>--set</code> to pin a transport explicitly. It never
+performs a billed authentication probe; use
+<code>ai-consultants doctor --live</code> when you explicitly want a
+live provider check.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Guided consultant and transport review</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-consultants</span> configure <span class="at">--interactive</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Review every supported persistent parameter</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-consultants</span> configure <span class="at">--advanced</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Fully automated, repeatable configuration</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-consultants</span> configure <span class="dt">\</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--set</span> DEFAULT_PRESET=security <span class="dt">\</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--set</span> ENABLE_HEALTH_GATE=true <span class="dt">\</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--set</span> QUORUM_ACTION=stop</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Discover the exact accepted keys or preview without exposing secrets</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-consultants</span> configure <span class="at">--show-parameters</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-consultants</span> configure <span class="at">--dry-run</span></span></code></pre></div>
+<p><code>--set KEY=VALUE</code> is repeatable and fails closed for
+unknown or removed keys. Use the hidden interactive credential prompts
+(or exported environment variables) for API keys; command-line arguments
+may be visible in shell history and process inspection. Model defaults
+carry an <code># ai-consultants:default</code> marker. On rewrite,
+<code>configure</code> upgrades the exact historical defaults it
+generated, marked or unmarked, unless they are pinned:
+<code>CLAUDE_MODEL=claude-opus-4-8</code>/<code>claude-opus-5</code> to
+Opus 5.5, plus the previous Gemini (CLI and API), Codex, Mistral API,
+Qwen, GLM, Grok and DeepSeek defaults, and the fixed timeouts described
+under <a href="#timeouts-waiting-and-retries">Timeouts, Waiting and
+Retries</a>. An explicit model override supplied with <code>--set</code>
+is stored with <code># ai-consultants:pin</code>, so
+<code>--set CLAUDE_MODEL=claude-opus-5-5</code> keeps Opus 5.5 (the
+standard/medium target) as the default. Retired models (5.5.0, listed
+with their replacements under <code>retired_models</code> in
+<code>docs/cost_rates.json</code>) are replaced even when pinned: the
+marker is kept, the old value is recorded as
+<code>migrated-from=</code>, and <code>--set</code> refuses them. A
+retired or uncatalogued model selected at run time still runs, with a
+warning, and its cost is reported as unpriced. The exhaustive parameter
+contract is <a href="https://github.com/reasance/ai-consultants/blob/v5.13.0/.env.example"><code>.env.example</code></a>; the
+configurator derives its accepted keys from that template, while <a
+href="https://github.com/reasance/ai-consultants/blob/v5.13.0/scripts/config.sh"><code>scripts/config.sh</code></a> remains
+the runtime source of truth. A regression test fails when a persistent
+runtime default is missing from the configurator.</p>
 <h2 id="user-config-dir-v212">User Config Dir (v2.12+)</h2>
-<p>Persistent overrides live in <code>~/.config/ai-consultants/</code>. The directory and starter files are scaffolded by:</p>
-<pre><code class="language-bash">ai-consultants init           # creates the dir + .env + config.sh
-ai-consultants init --force   # overwrites existing files
-</code></pre>
-<p><code>init</code> only scaffolds files for manual editing. Prefer <code>configure</code> when you want
-automatic detection and a ready-to-use panel.</p>
+<p>Persistent overrides live in <code>~/.config/ai-consultants/</code>.
+The directory and starter files are scaffolded by:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-consultants</span> init           <span class="co"># creates the dir + .env + config.sh</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ai-consultants</span> init <span class="at">--force</span>   <span class="co"># overwrites existing files</span></span></code></pre></div>
+<p><code>init</code> only scaffolds files for manual editing. Prefer
+<code>configure</code> when you want automatic detection and a
+ready-to-use panel.</p>
 <p>Search order for the directory:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 1: Priority"><table><thead><tr><th>Priority</th><th>Source</th></tr></thead><tbody><tr><td>1</td><td><code>$AI_CONSULTANTS_CONFIG_DIR</code></td></tr><tr><td>2</td><td><code>$XDG_CONFIG_HOME/ai-consultants</code></td></tr><tr><td>3</td><td><code>$HOME/.config/ai-consultants</code></td></tr></tbody></table></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table 1"><table>
+<thead>
+<tr>
+<th>Priority</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>$AI_CONSULTANTS_CONFIG_DIR</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>$XDG_CONFIG_HOME/ai-consultants</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>$HOME/.config/ai-consultants</code></td>
+</tr>
+</tbody>
+</table></div>
 <p>Files loaded from that dir (in order, both optional):</p>
 <ul>
-<li><strong><code>.env</code></strong> — KEY=value lines, parsed and exported. Existing env vars are NOT overridden. <code>export</code> prefix and <code># comments</code> supported. Recommended chmod 600 (contains API keys).</li>
-<li><strong><code>config.sh</code></strong> — full bash, sourced after <code>.env</code>. Use <code>${VAR:-default}</code> to defer to env.</li>
-<li><strong><code>affinity.json</code></strong> — picked up by <code>lib/routing.sh</code> if present (overrides bundled matrix; superseded by <code>AFFINITY_FILE</code>).</li>
+<li><strong><code>.env</code></strong> — KEY=value lines, parsed and
+exported. Existing env vars are NOT overridden. <code>export</code>
+prefix and <code># comments</code> supported. Recommended chmod 600
+(contains API keys).</li>
+<li><strong><code>config.sh</code></strong> — full bash, sourced after
+<code>.env</code>. Use <code>${VAR:-default}</code> to defer to
+env.</li>
+<li><strong><code>affinity.json</code></strong> — picked up by
+<code>lib/routing.sh</code> if present (overrides bundled matrix;
+superseded by <code>AFFINITY_FILE</code>).</li>
 </ul>
-<p><code>./scripts/doctor.sh</code> reports which user config files are loaded under “Checking User Config (v2.12)”.</p>
+<p><code>./scripts/doctor.sh</code> reports which user config files are
+loaded under "Checking User Config (v2.12)".</p>
 <h2 id="defaults">Defaults</h2>
-<pre><code class="language-bash">DEFAULT_PRESET=              # Preset when --preset is not given; empty = every enabled consultant
-DEFAULT_STRATEGY=coverage    # Strategy when --strategy is not given
-</code></pre>
-<p><code>.env.example</code> leaves <code>DEFAULT_PRESET=balanced</code> commented out; set it (for
-example with <code>configure --set DEFAULT_PRESET=balanced</code>) to run three
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">DEFAULT_PRESET</span><span class="op">=</span>              <span class="co"># Preset when --preset is not given; empty = every enabled consultant</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="va">DEFAULT_STRATEGY</span><span class="op">=</span>coverage    <span class="co"># Strategy when --strategy is not given</span></span></code></pre></div>
+<p><code>.env.example</code> leaves <code>DEFAULT_PRESET=balanced</code>
+commented out; set it (for example with
+<code>configure --set DEFAULT_PRESET=balanced</code>) to run three
 consultants by default instead of every enabled one.</p>
 <h2 id="context-handoff-v214">Context Handoff (v2.14+)</h2>
-<p>The way file context flows from the invoking agent to the consultants. Agents pass file paths as positional arguments to <code>consult_all.sh</code> rather than inlining file contents into the query string — this is what lets <code>build_context.sh</code> run the AST/chunking optimizer.</p>
-<h3 id="file-path-syntax--pathtag">File path syntax — <code>path@TAG</code></h3>
-<p>When passing files to <code>consult_all.sh</code> (directly or via slash command), each path may carry a <code>@TAG</code> suffix:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 2: Tag"><table><thead><tr><th>Tag</th><th>Meaning</th></tr></thead><tbody><tr><td><code>@PRIMARY</code></td><td>Focus of the question; what consultants should critique. Default if <code>@TAG</code> omitted.</td></tr><tr><td><code>@CONTEXT</code></td><td>Ambient reference; read but not the target of the critique.</td></tr></tbody></table></div>
-<pre><code class="language-bash">./scripts/consult_all.sh "Why does auth fail under load?" \
-    src/auth.ts@PRIMARY src/cache.ts@CONTEXT src/logger.ts@CONTEXT
-</code></pre>
-<p>Unknown tags fall back to <code>PRIMARY</code> with a <code>log_warn</code> message. The tag appears in the rendered <code>### File: ... (TAG)</code> header so consultants can weigh files differently.</p>
-<h3 id="--query-file-path-flag"><code>--query-file &#x3C;path></code> flag</h3>
-<p>Use it when the question would exceed the shell’s argument limits (128 KiB per argument on Linux, about 1 MiB in total on macOS), contains awkward quoting (JSON, Python dicts with mixed quotes), or should stay out of the process list. Conflicts with a positional question argument.</p>
-<pre><code class="language-bash">q=$(mktemp) &#x26;&#x26; chmod 600 "$q"
-printf '%s\n' "Long multi-paragraph question..." > "$q"
-./scripts/consult_all.sh --query-file "$q" src/big.py@PRIMARY
-rm -f "$q"
-</code></pre>
+<p>The way file context flows from the invoking agent to the
+consultants. Agents pass file paths as positional arguments to
+<code>consult_all.sh</code> rather than inlining file contents into the
+query string — this is what lets <code>build_context.sh</code> run the
+AST/chunking optimizer.</p>
+<h3 id="file-path-syntax--pathtag">File path syntax —
+<code>path@TAG</code></h3>
+<p>When passing files to <code>consult_all.sh</code> (directly or via
+slash command), each path may carry a <code>@TAG</code> suffix:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table 2"><table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@PRIMARY</code></td>
+<td>Focus of the question; what consultants should critique. Default if
+<code>@TAG</code> omitted.</td>
+</tr>
+<tr>
+<td><code>@CONTEXT</code></td>
+<td>Ambient reference; read but not the target of the critique.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/consult_all.sh</span> <span class="st">&quot;Why does auth fail under load?&quot;</span> <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    src/auth.ts@PRIMARY src/cache.ts@CONTEXT src/logger.ts@CONTEXT</span></code></pre></div>
+<p>Unknown tags fall back to <code>PRIMARY</code> with a
+<code>log_warn</code> message. The tag appears in the rendered
+<code>### File: ... (TAG)</code> header so consultants can weigh files
+differently.</p>
+<h3 id="--query-file-path-flag"><code>--query-file &lt;path&gt;</code>
+flag</h3>
+<p>Use it when the question would exceed the shell's argument limits
+(128 KiB per argument on Linux, about 1 MiB in total on macOS), contains
+awkward quoting (JSON, Python dicts with mixed quotes), or should stay
+out of the process list. Conflicts with a positional question
+argument.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="va">q</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span><span class="va">)</span> <span class="kw">&amp;&amp;</span> <span class="fu">chmod</span> 600 <span class="st">&quot;</span><span class="va">$q</span><span class="st">&quot;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">&#39;%s\n&#39;</span> <span class="st">&quot;Long multi-paragraph question...&quot;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$q</span><span class="st">&quot;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/consult_all.sh</span> <span class="at">--query-file</span> <span class="st">&quot;</span><span class="va">$q</span><span class="st">&quot;</span> src/big.py@PRIMARY</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-f</span> <span class="st">&quot;</span><span class="va">$q</span><span class="st">&quot;</span></span></code></pre></div>
 <h3 id="category-aware-project-tree">Category-aware project tree</h3>
-<p><code>build_context.sh</code> reads <code>QUESTION_CATEGORY</code> (already exported by <code>consult_all.sh</code> after <code>classify_question.sh</code> runs) to decide whether to include the project-tree listing.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 3: Category"><table><thead><tr><th>Category</th><th>Project tree included?</th></tr></thead><tbody><tr><td><code>ARCHITECTURE</code>, <code>CODE_REVIEW</code>, <code>API_DESIGN</code>, <code>GENERAL</code></td><td>Yes</td></tr><tr><td><code>SECURITY</code>, <code>QUICK_SYNTAX</code>, <code>ALGORITHM</code>, <code>BUG_DEBUG</code>, <code>DATABASE</code>, <code>TESTING</code></td><td>No</td></tr><tr><td>Unknown category</td><td>Yes (conservative default)</td></tr></tbody></table></div>
-<p>The tree is never listed when the context root is a home directory or <code>/</code>:
-walking it is slow and would send personal file names to every consultant.</p>
+<p><code>build_context.sh</code> reads <code>QUESTION_CATEGORY</code>
+(already exported by <code>consult_all.sh</code> after
+<code>classify_question.sh</code> runs) to decide whether to include the
+project-tree listing.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table 3"><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Project tree included?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ARCHITECTURE</code>, <code>CODE_REVIEW</code>,
+<code>API_DESIGN</code>, <code>GENERAL</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>SECURITY</code>, <code>QUICK_SYNTAX</code>,
+<code>ALGORITHM</code>, <code>BUG_DEBUG</code>, <code>DATABASE</code>,
+<code>TESTING</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Unknown category</td>
+<td>Yes (conservative default)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The tree is never listed when the context root is a home directory or
+<code>/</code>: walking it is slow and would send personal file names to
+every consultant.</p>
 <p>Override:</p>
-<pre><code class="language-bash">FORCE_PROJECT_TREE=true ./scripts/consult_all.sh "..."   # Always include
-</code></pre>
-<h3 id="token-optimization-mode-v22-now-actually-engaged">Token optimization mode (v2.2+, now actually engaged)</h3>
-<pre><code class="language-bash">TOKEN_OPTIMIZATION_MODE=ast      # none, basic, ast (default), full
-ENABLE_AST_EXTRACTION=true       # AST-based code skeleton
-ENABLE_SYMBOL_COMPRESSION=false  # Symbol compression (opt-in)
-ENABLE_SEMANTIC_CHUNKING=true    # Semantic chunking for large files
-MAX_CONTEXT_FILE_BYTES=8000      # Threshold before optimization kicks in
-</code></pre>
-<p>AST extractors are dedicated for <strong>Python, JavaScript, TypeScript, Bash, Go</strong>. Other declared languages (Rust, Java, C, C++, C#, Ruby, PHP, Swift) fall back to a <code>grep</code>-based generic extractor.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="va">FORCE_PROJECT_TREE</span><span class="op">=</span>true <span class="ex">./scripts/consult_all.sh</span> <span class="st">&quot;...&quot;</span>   <span class="co"># Always include</span></span></code></pre></div>
+<h3 id="token-optimization-mode-v22-now-actually-engaged">Token
+optimization mode (v2.2+, now actually engaged)</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">TOKEN_OPTIMIZATION_MODE</span><span class="op">=</span>ast      <span class="co"># none, basic, ast (default), full</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_AST_EXTRACTION</span><span class="op">=</span>true       <span class="co"># AST-based code skeleton</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_SYMBOL_COMPRESSION</span><span class="op">=</span>false  <span class="co"># Symbol compression (opt-in)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_SEMANTIC_CHUNKING</span><span class="op">=</span>true    <span class="co"># Semantic chunking for large files</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="va">MAX_CONTEXT_FILE_BYTES</span><span class="op">=</span>8000      <span class="co"># Threshold before optimization kicks in</span></span></code></pre></div>
+<p>AST extractors are dedicated for <strong>Python, JavaScript,
+TypeScript, Bash, Go</strong>. Other declared languages (Rust, Java, C,
+C++, C#, Ruby, PHP, Swift) fall back to a <code>grep</code>-based
+generic extractor.</p>
 <h2 id="core-features">Core Features</h2>
-<pre><code class="language-bash">ENABLE_PERSONA=true          # Give each consultant its configured role
-ENABLE_SYNTHESIS=true        # Automatic synthesis
-SYNTHESIS_CMD=claude         # CLI used to synthesize the panel
-SYNTH_DETAIL_MAX_CHARS=4000  # Per-response detail included in synthesis
-SYNTHESIS_TIMEOUT=0          # Per synthesis CLI; 0 = no limit (default)
-SYNTHESIS_TOTAL_TIMEOUT=0    # All provider attempts together; 0 = no limit
-ENABLE_SMART_ROUTING=false   # Category-based consultant selection
-ENABLE_COST_TRACKING=true    # Track API usage costs
-</code></pre>
-<p><code>SYNTHESIS_CMD</code> may be <code>claude</code>, <code>codex</code>, or <code>gemini</code>. The invoking agent is excluded automatically;
-set <code>INVOKING_AGENT</code> only for direct integrations that need to declare their
-host explicitly.</p>
-<h2 id="classification-and-smart-routing">Classification and Smart Routing</h2>
-<pre><code class="language-bash">ENABLE_CLASSIFICATION=true      # Classify every question before routing
-CLASSIFICATION_MODE=pattern     # pattern (fast) | llm (more accurate, costs a call)
-ENABLE_SMART_ROUTING=false      # Select consultants using the affinity matrix
-MIN_AFFINITY=7                  # Minimum category score, from 1 to 10
-</code></pre>
-<p>The bundled matrix lives in <a href="https://github.com/reasance/ai-consultants/blob/v5.12.0/references/affinity.json"><code>references/affinity.json</code></a>. Set
-<code>AFFINITY_FILE</code> or place <code>affinity.json</code> in the user config directory to
-override it.</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_PERSONA</span><span class="op">=</span>true          <span class="co"># Give each consultant its configured role</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_SYNTHESIS</span><span class="op">=</span>true        <span class="co"># Automatic synthesis</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="va">SYNTHESIS_CMD</span><span class="op">=</span>claude         <span class="co"># CLI used to synthesize the panel</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="va">SYNTH_DETAIL_MAX_CHARS</span><span class="op">=</span>4000  <span class="co"># Per-response detail included in synthesis</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="va">SYNTHESIS_TIMEOUT</span><span class="op">=</span>0          <span class="co"># Per synthesis CLI; 0 = no limit (default)</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="va">SYNTHESIS_TOTAL_TIMEOUT</span><span class="op">=</span>0    <span class="co"># All provider attempts together; 0 = no limit</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_SMART_ROUTING</span><span class="op">=</span>false   <span class="co"># Category-based consultant selection</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_COST_TRACKING</span><span class="op">=</span>true    <span class="co"># Track API usage costs</span></span></code></pre></div>
+<p><code>SYNTHESIS_CMD</code> may be <code>claude</code>,
+<code>codex</code>, or <code>gemini</code>. The invoking agent is
+excluded automatically; set <code>INVOKING_AGENT</code> only for direct
+integrations that need to declare their host explicitly.</p>
+<h2 id="classification-and-smart-routing">Classification and Smart
+Routing</h2>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_CLASSIFICATION</span><span class="op">=</span>true      <span class="co"># Classify every question before routing</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="va">CLASSIFICATION_MODE</span><span class="op">=</span>pattern     <span class="co"># pattern (fast) | llm (more accurate, costs a call)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_SMART_ROUTING</span><span class="op">=</span>false      <span class="co"># Select consultants using the affinity matrix</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="va">MIN_AFFINITY</span><span class="op">=</span>7                  <span class="co"># Minimum category score, from 1 to 10</span></span></code></pre></div>
+<p>The bundled matrix lives in <a
+href="https://github.com/reasance/ai-consultants/blob/v5.13.0/references/affinity.json"><code>references/affinity.json</code></a>. Set
+<code>AFFINITY_FILE</code> or place <code>affinity.json</code> in the
+user config directory to override it.</p>
 <h2 id="cliapi-mode-switching-v26">CLI/API Mode Switching (v2.6+)</h2>
-<p>Seven consultants support switching between CLI and API mode. <strong>The default is the CLI</strong> for every consultant that has one. Grok additionally falls back to the xAI API after a failed CLI launch when a key is available. When API mode is explicitly enabled, the CLI is not used.</p>
-<p><strong>Gemini auto-resolution (v2.15.1):</strong> leave <code>GEMINI_USE_API</code> unset and the mode is chosen for you — API mode when <code>GEMINI_API_KEY</code> is present (no <code>agy</code> install or OAuth needed; ideal for <code>npx</code>), CLI mode (<code>agy</code>) otherwise. Set <code>GEMINI_USE_API</code> explicitly only to force a mode (an explicit value disables auto-detection).</p>
-<pre><code class="language-bash"># GEMINI_USE_API unset = auto (API if GEMINI_API_KEY set, else agy CLI)
-GEMINI_USE_API=false         # Force agy CLI; set true to force Google AI API
-CODEX_USE_API=false          # Use OpenAI API instead of codex CLI
-CLAUDE_USE_API=false         # Use Anthropic API instead of claude CLI
-MISTRAL_USE_API=false        # Use Mistral API instead of vibe CLI
-QWEN3_USE_API=false          # Use qwen CLI (default) or QwenCloud API
-GROK_USE_API=false           # Use Grok Build (default); API is fallback
-MINIMAX_USE_API=false        # Use mmx CLI (default) or MiniMax API
-# META_USE_API unset = auto (API if META_API_KEY set, else muse CLI)
-</code></pre>
+<p>Seven consultants support switching between CLI and API mode.
+<strong>The default is the CLI</strong> for every consultant that has
+one. Grok additionally falls back to the xAI API after a failed CLI
+launch when a key is available. When API mode is explicitly enabled, the
+CLI is not used.</p>
+<p><strong>Gemini auto-resolution (v2.15.1):</strong> leave
+<code>GEMINI_USE_API</code> unset and the mode is chosen for you — API
+mode when <code>GEMINI_API_KEY</code> is present (no <code>agy</code>
+install or OAuth needed; ideal for <code>npx</code>), CLI mode
+(<code>agy</code>) otherwise. Set <code>GEMINI_USE_API</code> explicitly
+only to force a mode (an explicit value disables auto-detection).</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># GEMINI_USE_API unset = auto (API if GEMINI_API_KEY set, else agy CLI)</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="va">GEMINI_USE_API</span><span class="op">=</span>false         <span class="co"># Force agy CLI; set true to force Google AI API</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="va">CODEX_USE_API</span><span class="op">=</span>false          <span class="co"># Use OpenAI API instead of codex CLI</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="va">CLAUDE_USE_API</span><span class="op">=</span>false         <span class="co"># Use Anthropic API instead of claude CLI</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="va">MISTRAL_USE_API</span><span class="op">=</span>false        <span class="co"># Use Mistral API instead of vibe CLI</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="va">QWEN3_USE_API</span><span class="op">=</span>false          <span class="co"># Use qwen CLI (default) or QwenCloud API</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="va">GROK_USE_API</span><span class="op">=</span>false           <span class="co"># Use Grok Build (default); API is fallback</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="va">MINIMAX_USE_API</span><span class="op">=</span>false        <span class="co"># Use mmx CLI (default) or MiniMax API</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co"># META_USE_API unset = auto (API if META_API_KEY set, else muse CLI)</span></span></code></pre></div>
 <h3 id="api-keys">API Keys</h3>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 4: Agent"><table><thead><tr><th>Agent</th><th>API Key Variable</th><th>Notes</th></tr></thead><tbody><tr><td>Gemini</td><td><code>GEMINI_API_KEY</code></td><td>Google AI API key</td></tr><tr><td>Codex</td><td><code>OPENAI_API_KEY</code></td><td>OpenAI API key</td></tr><tr><td>Claude</td><td><code>ANTHROPIC_API_KEY</code></td><td>Anthropic API key</td></tr><tr><td>Mistral</td><td><code>MISTRAL_API_KEY</code></td><td>Mistral API key</td></tr><tr><td>Qwen3</td><td><code>QWEN3_API_KEY</code></td><td>Key matching QWEN3_API_URL (Token Plan by default)</td></tr><tr><td>MiniMax</td><td><code>MINIMAX_API_KEY</code></td><td>MiniMax API key (API mode only; the mmx CLI uses OAuth)</td></tr><tr><td>Meta</td><td><code>META_API_KEY</code></td><td>Meta Model API key (<code>LLM_...</code>); Muse Code also reads it headless</td></tr><tr><td>GLM</td><td><code>GLM_API_KEY</code></td><td>Required when <code>ENABLE_GLM=true</code></td></tr><tr><td>Grok</td><td><code>GROK_API_KEY</code></td><td>xAI API fallback key; Grok Build CLI uses its own login</td></tr><tr><td>DeepSeek</td><td><code>DEEPSEEK_API_KEY</code></td><td>Required when <code>ENABLE_DEEPSEEK=true</code></td></tr></tbody></table></div>
-<h2 id="consultant-toggles-and-models">Consultant Toggles and Models</h2>
-<pre><code class="language-bash"># Consultants enabled by default
-ENABLE_GEMINI=true
-ENABLE_CODEX=true
-ENABLE_MISTRAL=true
-ENABLE_KIMI=true             # Kimi CLI - The Eastern Sage
-ENABLE_QWEN3=true            # Qwen CLI/API - The Analyst
-ENABLE_GROK=true             # Grok Build CLI/API fallback - The Provocateur
-ENABLE_MINIMAX=true          # MiniMax CLI/API (mmx) - The Pragmatic Optimizer
-ENABLE_CLAUDE=true           # Claude CLI - The Synthesizer (auto-excluded under Claude Code)
-
-# API-only consultants (off by default - require API keys)
-ENABLE_GLM=false
-ENABLE_DEEPSEEK=false
-
-# Opt-in: Meta (muse CLI or META_API_KEY) - The Systems Thinker
-ENABLE_META=false
-</code></pre>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table 4"><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>API Key Variable</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini</td>
+<td><code>GEMINI_API_KEY</code></td>
+<td>Google AI API key</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>OPENAI_API_KEY</code></td>
+<td>OpenAI API key</td>
+</tr>
+<tr>
+<td>Claude</td>
+<td><code>ANTHROPIC_API_KEY</code></td>
+<td>Anthropic API key</td>
+</tr>
+<tr>
+<td>Mistral</td>
+<td><code>MISTRAL_API_KEY</code></td>
+<td>Mistral API key</td>
+</tr>
+<tr>
+<td>Qwen3</td>
+<td><code>QWEN3_API_KEY</code></td>
+<td>Key matching QWEN3_API_URL (Token Plan by default)</td>
+</tr>
+<tr>
+<td>MiniMax</td>
+<td><code>MINIMAX_API_KEY</code></td>
+<td>MiniMax API key (API mode only; the mmx CLI uses OAuth)</td>
+</tr>
+<tr>
+<td>Meta</td>
+<td><code>META_API_KEY</code></td>
+<td>Meta Model API key (<code>LLM_...</code>); Muse Code also reads it
+headless</td>
+</tr>
+<tr>
+<td>GLM</td>
+<td><code>GLM_API_KEY</code></td>
+<td>Required when <code>ENABLE_GLM=true</code></td>
+</tr>
+<tr>
+<td>Grok</td>
+<td><code>GROK_API_KEY</code></td>
+<td>xAI API fallback key; Grok Build CLI uses its own login</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td><code>DEEPSEEK_API_KEY</code></td>
+<td>Required when <code>ENABLE_DEEPSEEK=true</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="consultant-toggles-and-models">Consultant Toggles and
+Models</h2>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Consultants enabled by default</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_GEMINI</span><span class="op">=</span>true</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_CODEX</span><span class="op">=</span>true</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_MISTRAL</span><span class="op">=</span>true</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_KIMI</span><span class="op">=</span>true             <span class="co"># Kimi CLI - The Eastern Sage</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_QWEN3</span><span class="op">=</span>true            <span class="co"># Qwen CLI/API - The Analyst</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_GROK</span><span class="op">=</span>true             <span class="co"># Grok Build CLI/API fallback - The Provocateur</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_MINIMAX</span><span class="op">=</span>true          <span class="co"># MiniMax CLI/API (mmx) - The Pragmatic Optimizer</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_CLAUDE</span><span class="op">=</span>true           <span class="co"># Claude CLI - The Synthesizer (auto-excluded under Claude Code)</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co"># API-only consultants (off by default - require API keys)</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_GLM</span><span class="op">=</span>false</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_DEEPSEEK</span><span class="op">=</span>false</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Opt-in: Meta (muse CLI or META_API_KEY) - The Systems Thinker</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_META</span><span class="op">=</span>false</span></code></pre></div>
 <h3 id="model-overrides">Model Overrides</h3>
-<pre><code class="language-bash">GEMINI_MODEL=gemini-4-hydrogen-xhigh # premium; exact agy ID
-GEMINI_API_MODEL=gemini-4-hydrogen   # API only; explicit tier thinking level
-GEMINI_API_MAX_TOKENS=32768           # API thinking + visible output
-GEMINI_FRONTIER_CLI_MODEL=             # optional Carbon maximum; CLI-only
-CODEX_MODEL=gpt-6.1-sol    # max_quality uses gpt-6-astra
-CODEX_API_MAX_TOKENS=16384
-CLAUDE_MODEL=claude-fable-5-2
-# Matching Claude tier defaults: Fable 5.2/max, Fable 5.2/high, Opus 5.5/medium.
-# CLAUDE_REASONING_EFFORT overrides the tier effort; Fable 5.1 remains opt-in.
-CLAUDE_API_MAX_TOKENS=16384  # API only: adaptive thinking + visible output
-MISTRAL_MODEL=mistral-large-4
-MISTRAL_CLI_MODEL=mistral-medium-3.5
-MISTRAL_MAX_TURNS=4
-MISTRAL_API_MAX_TOKENS=16384  # API only: Large 4 thinking + visible output
-KIMI_MODEL=kimi-code/k3.1-pro
-KIMI_REASONING_EFFORT=max   # passed as KIMI_MODEL_THINKING_EFFORT; empty = CLI default
-QWEN3_MODEL=qwen4-max     # standard/economy tiers use qwen3.8-flash
-QWEN3_MAX_QUALITY_TIMEOUT=0  # 0 = no limit
-QWEN3_API_MAX_TOKENS=16384
-GLM_MODEL=glm-5.3-flash
-GLM_API_MAX_TOKENS=16384
-GLM_REASONING_EFFORT=       # max_quality sets max
-GROK_MODEL=grok-4.7
-GROK_MAX_TURNS=4
-GROK_API_MAX_TOKENS=4096
-GROK_REASONING_EFFORT=      # max_quality sets xhigh (Grok Build maximum)
-GROK_OAUTH_MODE=shared      # shared (parallel default) | serialized (diagnostic)
-DEEPSEEK_MODEL=deepseek-flash  # DeepSeek-V4.1-Flash API alias
-DEEPSEEK_API_MAX_TOKENS=16384
-DEEPSEEK_MAX_QUALITY_TIMEOUT=0  # 0 = no limit
-DEEPSEEK_REASONING_EFFORT=  # max_quality sets max
-MINIMAX_MODEL=MiniMax-M3.1-Flash  # every tier; always reasons
-MINIMAX_API_MAX_TOKENS=16384    # reasoning shares the completion budget
-MINIMAX_MAX_TOKENS=16384
-MINIMAX_MAX_QUALITY_TOKENS=32768
-MINIMAX_REASONING_EFFORT=       # API only: low|medium|high|xhigh|max (default max)
-MAX_QUALITY_API_MAX_TOKENS=16384
-META_CMD=muse
-META_MODEL=muse-wonder-1.0      # standard/economy: muse-spark-1.3; always reasons
-META_REASONING_EFFORT=high      # minimal..max (none rejected); max_quality sets max
-META_API_MAX_TOKENS=32768       # reasoning shares the completion budget
-META_API_URL=https://api.meta.ai/v1/chat/completions
-</code></pre>
-<p>Meta always runs in Standard mode, where Meta does not train on the content:
-the <code>muse</code> CLI gets <code>--contributor-mode off</code> on every run (subscriptions
-default to Contributor mode). <code>muse-spark-1.3-contributor</code> is a catalogued
-opt-in for the API and logs a warning whenever it is pinned.</p>
-<p>Anthropic counts adaptive thinking and visible response tokens against the same
-<code>CLAUDE_API_MAX_TOKENS</code> limit. The default is 16,384; a response that reaches
-that limit is rejected as truncated instead of entering synthesis as a complete
-answer.</p>
-<p><code>GROK_MODEL</code> is passed explicitly to <code>grok -m</code>. The default transport is the
-headless Grok Build CLI using a private <code>--prompt-file</code> inside an isolated,
-tool-free strict sandbox. If the CLI is missing, cannot execute, or has no
-usable authentication, the same query and model fall back to <code>GROK_API_URL</code>
-when <code>GROK_API_KEY</code> is set. Failures after a request launches (including
-timeouts, model errors, and empty output) are returned without API fallback.
-Set <code>GROK_USE_API=true</code> only to force the API path. The adapter accepts any CLI
-version that exposes the complete required headless interface and requested
-model; <code>metadata.cli_version</code> is provenance, not a version pin.</p>
-<p><code>GROK_OAUTH_MODE=shared</code> is the normal CLI path because ai-consultants launches
-consultants in parallel. Each Grok invocation keeps a private HOME, workspace,
-prompt, output, permissions, and tool-free agent policy. Concurrent Grok
-processes share only a runner-owned persistent <code>GROK_HOME</code> generation under
-<code>$XDG_DATA_HOME/ai-consultants/grok-shared-oauth</code> (or the standard XDG data
-fallback). Grok Build’s own auth lock coordinates refreshes inside that shared
-generation; a short ai-consultants lock protects seeding, adoption, atomic
-runner-policy reconciliation, and atomic publication back to the ambient
-<code>~/.grok/auth.json</code>. An external <code>grok login</code> always wins the digest-based CAS:
-the affected consultation fails temporarily and never overwrites the new login
-or falls back to a separately billed API request. Malformed credentials and
-unpersisted refreshes fail closed. Use <code>GROK_OAUTH_MODE=serialized</code> only to hold
-the adapter lock across the complete CLI run for diagnostic comparison. Forced
-API mode is stateless and never creates or reads the shared OAuth generation.
-Each new generation also performs exactly one model-inventory bootstrap under
-the short lock because Grok 1.0.4 lazily initializes home metadata; all later
-inventory probes and every inference remain concurrent.
-Grok 1.0.4 retains ownership of its generated <code>config.toml</code>; ai-consultants does
-not replace provider-required sections. Instead it atomically reconciles a
-separate <code>.ai-consultants-policy.json</code>, while the actual enforced surface stays
-pinned by the per-invocation CLI arguments.</p>
-<p><code>max_quality</code> sets <code>GROK_REASONING_EFFORT=xhigh</code> (the highest value accepted by
-Grok Build),
-<code>GLM_REASONING_EFFORT=max</code>, and <code>DEEPSEEK_REASONING_EFFORT=max</code>. Grok passes
-the value to the CLI as <code>--reasoning-effort</code>; the API transports include the
-standard <code>reasoning_effort</code> field. Unsupported values or CLI capability gaps
-fail explicitly rather than silently reducing effort. A provider-rejected CLI
-value fails after launch and never triggers API fallback.</p>
-<p>Those three effort values are tier-managed: <code>max_quality</code> temporarily overrides
-an ambient lower pin and restores it when another tier is applied. Qwen is the
-intentional exception because Token Plan access is separately configured: an
-explicit <code>QWEN3_REASONING_EFFORT</code> pin is preserved in the maximum tier.</p>
-<p>The preset gives Mistral and Grok four bounded advisory turns, applies
-<code>QWEN3_MAX_QUALITY_TIMEOUT</code> and <code>DEEPSEEK_MAX_QUALITY_TIMEOUT</code> (default 0, no
-limit) to Qwen4 Max and DeepSeek, sets Meta to <code>max</code> effort, and uses the configured
-per-consultant <code>*_API_MAX_TOKENS</code> budget. Maximum temporarily raises Codex,
-Mistral, Grok, and MiniMax API budgets to <code>MAX_QUALITY_API_MAX_TOKENS</code> and
-restores them when leaving the tier; Qwen, GLM, and DeepSeek already default to
-their proven 16,384-token budgets. OpenAI-compatible responses ending with
-<code>finish_reason=length</code> fail closed rather than entering synthesis as partial
-answers. Claude CLI mode is preflighted and dispatched without session
-persistence, ambient setting sources, tools, or MCP servers.</p>
-<p><code>KIMI_MODEL</code> is passed directly to <code>kimi --model</code>, so <code>kimi-code/k3.1-pro</code> overrides
-any older default stored in the user’s Kimi CLI configuration. The Kimi CLI has
-no effort flag: <code>KIMI_REASONING_EFFORT</code> (default <code>max</code>) is validated like the
-other efforts and exported to the CLI as <code>KIMI_MODEL_THINKING_EFFORT</code>, its
-documented override of <code>[thinking] effort</code> in <code>~/.kimi-code/config.toml</code>. Set
-it to an empty value to leave the CLI’s own effort in place. Kimi CLI
-compatibility is also capability-probed: prompt mode, <code>stream-json</code>, provider
-inventory, and the requested model must be present. No numeric CLI version is
-used as a gate.</p>
-<p><code>MISTRAL_MODEL</code> is used only by the HTTP API. Vibe receives
-<code>MISTRAL_CLI_MODEL</code> through <code>VIBE_ACTIVE_MODEL</code> and runs its read-only <code>plan</code>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="va">GEMINI_MODEL</span><span class="op">=</span>gemini-4-hydrogen-xhigh <span class="co"># premium; exact agy ID</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="va">GEMINI_API_MODEL</span><span class="op">=</span>gemini-4-hydrogen   <span class="co"># API only; explicit tier thinking level</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="va">GEMINI_API_MAX_TOKENS</span><span class="op">=</span>32768           <span class="co"># API thinking + visible output</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="va">GEMINI_FRONTIER_CLI_MODEL</span><span class="op">=</span>             <span class="co"># optional Carbon maximum; CLI-only</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="va">CODEX_MODEL</span><span class="op">=</span>gpt-6.1-sol    <span class="co"># max_quality uses gpt-6.3-astra</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="va">CODEX_API_MAX_TOKENS</span><span class="op">=</span>16384</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="va">CLAUDE_MODEL</span><span class="op">=</span>claude-fable-5-2</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Matching Claude tier defaults: Fable 5.2/max, Fable 5.2/high, Opus 5.5/medium.</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co"># CLAUDE_REASONING_EFFORT overrides the tier effort; Fable 5.1 remains opt-in.</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="va">CLAUDE_API_MAX_TOKENS</span><span class="op">=</span>16384  <span class="co"># API only: adaptive thinking + visible output</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="va">MISTRAL_MODEL</span><span class="op">=</span>mistral-large-4</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="va">MISTRAL_CLI_MODEL</span><span class="op">=</span>mistral-medium-3.5</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="va">MISTRAL_MAX_TURNS</span><span class="op">=</span>4</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="va">MISTRAL_API_MAX_TOKENS</span><span class="op">=</span>16384  <span class="co"># API only: Large 4 thinking + visible output</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="va">KIMI_MODEL</span><span class="op">=</span>kimi-code/k3.1-pro</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="va">KIMI_REASONING_EFFORT</span><span class="op">=</span>max   <span class="co"># passed as KIMI_MODEL_THINKING_EFFORT; empty = CLI default</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="va">QWEN3_MODEL</span><span class="op">=</span>qwen4-max     <span class="co"># standard/economy tiers use qwen3.8-flash</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="va">QWEN3_MAX_QUALITY_TIMEOUT</span><span class="op">=</span>0  <span class="co"># 0 = no limit</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="va">QWEN3_API_MAX_TOKENS</span><span class="op">=</span>16384</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a><span class="va">GLM_MODEL</span><span class="op">=</span>glm-5.3-flash</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a><span class="va">GLM_API_MAX_TOKENS</span><span class="op">=</span>16384</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="va">GLM_REASONING_EFFORT</span><span class="op">=</span>       <span class="co"># max_quality sets max</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="va">GROK_MODEL</span><span class="op">=</span>grok-4.7</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="va">GROK_MAX_TURNS</span><span class="op">=</span>4</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a><span class="va">GROK_API_MAX_TOKENS</span><span class="op">=</span>4096</span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="va">GROK_REASONING_EFFORT</span><span class="op">=</span>      <span class="co"># max_quality sets xhigh (Grok Build maximum)</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="va">GROK_OAUTH_MODE</span><span class="op">=</span>shared      <span class="co"># shared (parallel default) | serialized (diagnostic)</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="va">DEEPSEEK_MODEL</span><span class="op">=</span>deepseek-flash  <span class="co"># DeepSeek-V4.1-Flash API alias</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="va">DEEPSEEK_API_MAX_TOKENS</span><span class="op">=</span>16384</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a><span class="va">DEEPSEEK_MAX_QUALITY_TIMEOUT</span><span class="op">=</span>0  <span class="co"># 0 = no limit</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="va">DEEPSEEK_REASONING_EFFORT</span><span class="op">=</span>  <span class="co"># max_quality sets max</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a><span class="va">MINIMAX_MODEL</span><span class="op">=</span>MiniMax-M3.1-Flash  <span class="co"># every tier; always reasons</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a><span class="va">MINIMAX_API_MAX_TOKENS</span><span class="op">=</span>16384    <span class="co"># reasoning shares the completion budget</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a><span class="va">MINIMAX_MAX_TOKENS</span><span class="op">=</span>16384</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a><span class="va">MINIMAX_MAX_QUALITY_TOKENS</span><span class="op">=</span>32768</span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a><span class="va">MINIMAX_REASONING_EFFORT</span><span class="op">=</span>       <span class="co"># API only: low|medium|high|xhigh|max (default max)</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a><span class="va">MAX_QUALITY_API_MAX_TOKENS</span><span class="op">=</span>16384</span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a><span class="va">META_CMD</span><span class="op">=</span>muse</span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a><span class="va">META_MODEL</span><span class="op">=</span>muse-wonder-1.0      <span class="co"># standard/economy: muse-spark-1.3; always reasons</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a><span class="va">META_REASONING_EFFORT</span><span class="op">=</span>high      <span class="co"># minimal..max (none rejected); max_quality sets max</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a><span class="va">META_API_MAX_TOKENS</span><span class="op">=</span>32768       <span class="co"># reasoning shares the completion budget</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a><span class="va">META_API_URL</span><span class="op">=</span>https://api.meta.ai/v1/chat/completions</span></code></pre></div>
+<p>Meta always runs in Standard mode, where Meta does not train on the
+content: the <code>muse</code> CLI gets
+<code>--contributor-mode off</code> on every run (subscriptions default
+to Contributor mode). <code>muse-spark-1.3-contributor</code> is a
+catalogued opt-in for the API and logs a warning whenever it is
+pinned.</p>
+<p>Anthropic counts adaptive thinking and visible response tokens
+against the same <code>CLAUDE_API_MAX_TOKENS</code> limit. The default
+is 16,384; a response that reaches that limit is rejected as truncated
+instead of entering synthesis as a complete answer.</p>
+<p><code>GROK_MODEL</code> is passed explicitly to <code>grok -m</code>.
+The default transport is the headless Grok Build CLI using a private
+<code>--prompt-file</code> inside an isolated, tool-free strict sandbox.
+If the CLI is missing, cannot execute, or has no usable authentication,
+the same query and model fall back to <code>GROK_API_URL</code> when
+<code>GROK_API_KEY</code> is set. Failures after a request launches
+(including timeouts, model errors, and empty output) are returned
+without API fallback. Set <code>GROK_USE_API=true</code> only to force
+the API path. The adapter accepts any CLI version that exposes the
+complete required headless interface and requested model;
+<code>metadata.cli_version</code> is provenance, not a version pin.</p>
+<p><code>GROK_OAUTH_MODE=shared</code> is the normal CLI path because
+ai-consultants launches consultants in parallel. Each Grok invocation
+keeps a private HOME, workspace, prompt, output, permissions, and
+tool-free agent policy. Concurrent Grok processes share only a
+runner-owned persistent <code>GROK_HOME</code> generation under
+<code>$XDG_DATA_HOME/ai-consultants/grok-shared-oauth</code> (or the
+standard XDG data fallback). Grok Build's own auth lock coordinates
+refreshes inside that shared generation; a short ai-consultants lock
+protects seeding, adoption, atomic runner-policy reconciliation, and
+atomic publication back to the ambient <code>~/.grok/auth.json</code>.
+An external <code>grok login</code> always wins the digest-based CAS:
+the affected consultation fails temporarily and never overwrites the new
+login or falls back to a separately billed API request. Malformed
+credentials and unpersisted refreshes fail closed. Use
+<code>GROK_OAUTH_MODE=serialized</code> only to hold the adapter lock
+across the complete CLI run for diagnostic comparison. Forced API mode
+is stateless and never creates or reads the shared OAuth generation.
+Each new generation also performs exactly one model-inventory bootstrap
+under the short lock because Grok 1.0.4 lazily initializes home
+metadata; all later inventory probes and every inference remain
+concurrent. Grok 1.0.4 retains ownership of its generated
+<code>config.toml</code>; ai-consultants does not replace
+provider-required sections. Instead it atomically reconciles a separate
+<code>.ai-consultants-policy.json</code>, while the actual enforced
+surface stays pinned by the per-invocation CLI arguments.</p>
+<p><code>max_quality</code> sets
+<code>GROK_REASONING_EFFORT=xhigh</code> (the highest value accepted by
+Grok Build), <code>GLM_REASONING_EFFORT=max</code>, and
+<code>DEEPSEEK_REASONING_EFFORT=max</code>. Grok passes the value to the
+CLI as <code>--reasoning-effort</code>; the API transports include the
+standard <code>reasoning_effort</code> field. Unsupported values or CLI
+capability gaps fail explicitly rather than silently reducing effort. A
+provider-rejected CLI value fails after launch and never triggers API
+fallback.</p>
+<p>Those three effort values are tier-managed: <code>max_quality</code>
+temporarily overrides an ambient lower pin and restores it when another
+tier is applied. Qwen is the intentional exception because Token Plan
+access is separately configured: an explicit
+<code>QWEN3_REASONING_EFFORT</code> pin is preserved in the maximum
+tier.</p>
+<p>The preset gives Mistral and Grok four bounded advisory turns,
+applies <code>QWEN3_MAX_QUALITY_TIMEOUT</code> and
+<code>DEEPSEEK_MAX_QUALITY_TIMEOUT</code> (default 0, no limit) to Qwen4
+Max and DeepSeek, sets Meta to <code>max</code> effort, and uses the
+configured per-consultant <code>*_API_MAX_TOKENS</code> budget. Maximum
+temporarily raises Codex, Mistral, Grok, and MiniMax API budgets to
+<code>MAX_QUALITY_API_MAX_TOKENS</code> and restores them when leaving
+the tier; Qwen, GLM, and DeepSeek already default to their proven
+16,384-token budgets. OpenAI-compatible responses ending with
+<code>finish_reason=length</code> fail closed rather than entering
+synthesis as partial answers. Claude CLI mode is preflighted and
+dispatched without session persistence, ambient setting sources, tools,
+or MCP servers.</p>
+<p><code>KIMI_MODEL</code> is passed directly to
+<code>kimi --model</code>, so <code>kimi-code/k3.1-pro</code> overrides
+any older default stored in the user's Kimi CLI configuration. The Kimi
+CLI has no effort flag: <code>KIMI_REASONING_EFFORT</code> (default
+<code>max</code>) is validated like the other efforts and exported to
+the CLI as <code>KIMI_MODEL_THINKING_EFFORT</code>, its documented
+override of <code>[thinking] effort</code> in
+<code>~/.kimi-code/config.toml</code>. Set it to an empty value to leave
+the CLI's own effort in place. Kimi CLI compatibility is also
+capability-probed: prompt mode, <code>stream-json</code>, provider
+inventory, and the requested model must be present. No numeric CLI
+version is used as a gate.</p>
+<p><code>MISTRAL_MODEL</code> is used only by the HTTP API. Vibe
+receives <code>MISTRAL_CLI_MODEL</code> through
+<code>VIBE_ACTIVE_MODEL</code> and runs its read-only <code>plan</code>
 agent in a temporary workspace. The current Vibe default is
-<code>mistral-medium-3.5</code>. The API default for every tier is <code>mistral-large-4</code>
-(public preview since 2026-10-06). An authorized consultation smoke returned a
-structured answer with the provider-reported model <code>mistral-large-4</code> on
-2026-10-15. The
-preview is absent from <code>GET /v1/models</code> even for keys that can call it, so that
-listing is not an access check. Mistral Large 3 is retired. The official API
-IDs <code>mistral-medium-3-5</code> and <code>mistral-small-2603</code> remain catalogued opt-ins
-until an authenticated API smoke passes in this project.</p>
-<p>Hydrogen is the Google default: xhigh for premium and default maximum,
-high for standard and medium for economy. CLI and API keep separate IDs.
-Carbon is an explicit CLI-only maximum option on eligible accounts, controlled
-by <code>GEMINI_FRONTIER_CLI_MODEL=gemini-4-carbon-high</code> with <code>GEMINI_USE_API=false</code>.
-Missing exact account inventory fails before dispatch; no substitute is chosen.
-Existing active pins are preserved. See <a href="/docs/">model contracts and benchmarks</a>.</p>
-<p>The current Vibe CLI exposes only <code>--prompt TEXT</code>, not stdin or a prompt-file
-surface, and the same holds for <code>agy</code> and <code>kimi</code>. Their adapters keep an
-isolated workspace, but the prompt remains visible in the CLI process argv, and
-a prompt above the single-argument limit (<code>ARGV_PROMPT_MAX_BYTES</code>, computed by
-default) fails before dispatch. Avoid secrets in consultation context until
-those CLIs ship a non-argv input mode. Agentic CLIs (<code>agy</code>, <code>qwen</code>, <code>kimi</code>) run
-from a private empty directory unless <code>CLI_WORKSPACE_ISOLATION=false</code>.</p>
-<p><code>metadata.requested_model</code> records what ai-consultants asked for, while
-<code>metadata.model_identity_source</code> is <code>provider-reported</code>, <code>capability-probed</code>,
-or <code>requested-only</code>. The top-level <code>model</code> remains the strongest effective
-identifier the transport can honestly attest.</p>
+<code>mistral-medium-3.5</code>. The API default for every tier is
+<code>mistral-large-4</code> (public preview since 2026-10-06). An
+authorized consultation smoke returned a structured answer with the
+provider-reported model <code>mistral-large-4</code> on 2026-10-15. The
+preview is absent from <code>GET /v1/models</code> even for keys that
+can call it, so that listing is not an access check. Mistral Large 3 is
+retired. The official API IDs <code>mistral-medium-3-5</code> and
+<code>mistral-small-2603</code> remain catalogued opt-ins until an
+authenticated API smoke passes in this project.</p>
+<p>Hydrogen is the Google default: xhigh for premium and default
+maximum, high for standard and medium for economy. CLI and API keep
+separate IDs. Carbon is an explicit CLI-only maximum option on eligible
+accounts, controlled by
+<code>GEMINI_FRONTIER_CLI_MODEL=gemini-4-carbon-high</code> with
+<code>GEMINI_USE_API=false</code>. Missing exact account inventory fails
+before dispatch; no substitute is chosen. Existing active pins are
+preserved. See <a href="/docs/">model contracts and
+benchmarks</a>.</p>
+<p>The current Vibe CLI exposes only <code>--prompt TEXT</code>, not
+stdin or a prompt-file surface, and the same holds for <code>agy</code>
+and <code>kimi</code>. Their adapters keep an isolated workspace, but
+the prompt remains visible in the CLI process argv, and a prompt above
+the single-argument limit (<code>ARGV_PROMPT_MAX_BYTES</code>, computed
+by default) fails before dispatch. Avoid secrets in consultation context
+until those CLIs ship a non-argv input mode. Agentic CLIs
+(<code>agy</code>, <code>qwen</code>, <code>kimi</code>) run from a
+private empty directory unless
+<code>CLI_WORKSPACE_ISOLATION=false</code>.</p>
+<p><code>metadata.requested_model</code> records what ai-consultants
+asked for, while <code>metadata.model_identity_source</code> is
+<code>provider-reported</code>, <code>capability-probed</code>, or
+<code>requested-only</code>. The top-level <code>model</code> remains
+the strongest effective identifier the transport can honestly
+attest.</p>
 <h2 id="model-quality-tiers-v25">Model Quality Tiers (v2.5)</h2>
-<pre><code class="language-bash"># Set all consultants to a tier programmatically
-source scripts/config.sh
-apply_model_tier "premium"   # Latest flagship models
-apply_model_tier "maximum"   # max_quality-only / separate-plan models
-apply_model_tier "standard"  # Good quality at reasonable cost
-apply_model_tier "economy"   # Optimized for speed and low cost
-</code></pre>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set all consultants to a tier programmatically</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> scripts/config.sh</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">apply_model_tier</span> <span class="st">&quot;premium&quot;</span>   <span class="co"># Latest flagship models</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">apply_model_tier</span> <span class="st">&quot;maximum&quot;</span>   <span class="co"># max_quality-only / separate-plan models</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">apply_model_tier</span> <span class="st">&quot;standard&quot;</span>  <span class="co"># Good quality at reasonable cost</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="ex">apply_model_tier</span> <span class="st">&quot;economy&quot;</span>   <span class="co"># Optimized for speed and low cost</span></span></code></pre></div>
 <h2 id="budget-management-v24">Budget Management (v2.4)</h2>
-<pre><code class="language-bash">ENABLE_BUDGET_LIMIT=false
-MAX_SESSION_COST=1.00        # Maximum cost in USD
-BUDGET_ACTION=warn           # warn or stop
-</code></pre>
-<h2 id="caching-and-optimization-v23">Caching and Optimization (v2.3)</h2>
-<pre><code class="language-bash">ENABLE_SEMANTIC_CACHE=true   # Cache responses by query, context and consultant model/transport/persona
-CACHE_TTL_HOURS=24           # Cache expiration
-ENABLE_RESPONSE_LIMITS=false # Deprecated no-op (never applied); use *_API_MAX_TOKENS
-ENABLE_COST_AWARE_ROUTING=false  # Route simple queries to cheaper models
-ENABLE_COMPACT_REPORT=true   # Summaries only in reports
-</code></pre>
-<h2 id="health-gate-quorum-and-retries">Health Gate, Quorum, and Retries</h2>
-<pre><code class="language-bash">ENABLE_HEALTH_GATE=false     # Ping each selected consultant before Round 1
-HEALTH_GATE_TIMEOUT=30       # Maximum seconds for each parallel ping
-QUORUM_MIN=2                 # Fewer successful responses => failed quorum
-QUORUM_ACTION=warn           # warn | stop
-MAX_RETRIES=2
-RETRY_DELAY_SECONDS=5
-</code></pre>
-<p>The health gate adds one small call per selected consultant. It drops dead or
-unauthenticated consultants before the full query; <code>QUORUM_ACTION=stop</code> aborts
-when the remaining panel is smaller than <code>QUORUM_MIN</code>.</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_BUDGET_LIMIT</span><span class="op">=</span>false</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="va">MAX_SESSION_COST</span><span class="op">=</span>1.00        <span class="co"># Maximum cost in USD</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="va">BUDGET_ACTION</span><span class="op">=</span>warn           <span class="co"># warn or stop</span></span></code></pre></div>
+<h2 id="caching-and-optimization-v23">Caching and Optimization
+(v2.3)</h2>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_SEMANTIC_CACHE</span><span class="op">=</span>true   <span class="co"># Cache responses by query, context and consultant model/transport/persona</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="va">CACHE_TTL_HOURS</span><span class="op">=</span>24           <span class="co"># Cache expiration</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_RESPONSE_LIMITS</span><span class="op">=</span>false <span class="co"># Deprecated no-op (never applied); use *_API_MAX_TOKENS</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_COST_AWARE_ROUTING</span><span class="op">=</span>false  <span class="co"># Route simple queries to cheaper models</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_COMPACT_REPORT</span><span class="op">=</span>true   <span class="co"># Summaries only in reports</span></span></code></pre></div>
+<h2 id="health-gate-quorum-and-retries">Health Gate, Quorum, and
+Retries</h2>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="va">ENABLE_HEALTH_GATE</span><span class="op">=</span>false     <span class="co"># Ping each selected consultant before Round 1</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="va">HEALTH_GATE_TIMEOUT</span><span class="op">=</span>30       <span class="co"># Maximum seconds for each parallel ping</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="va">QUORUM_MIN</span><span class="op">=</span>2                 <span class="co"># Fewer successful responses =&gt; failed quorum</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="va">QUORUM_ACTION</span><span class="op">=</span>warn           <span class="co"># warn | stop</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="va">MAX_RETRIES</span><span class="op">=</span>2</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="va">RETRY_DELAY_SECONDS</span><span class="op">=</span>5</span></code></pre></div>
+<p>The health gate adds one small call per selected consultant. It drops
+dead or unauthenticated consultants before the full query;
+<code>QUORUM_ACTION=stop</code> aborts when the remaining panel is
+smaller than <code>QUORUM_MIN</code>.</p>
 <h2 id="timeouts-waiting-and-retries">Timeouts, Waiting and Retries</h2>
-<p>Consultants and synthesis have <strong>no time limit by default</strong> (every <code>*_TIMEOUT</code>
-is 0). Reasoning models can legitimately take minutes, and a call cut off by a
-client timeout is usually still billed while its answer is lost. The invoking
-host decides when to stop waiting instead. While <code>consult_all.sh</code> waits it logs
-<code>Output: &#x3C;dir></code> at the start and <code>Still waiting after Ns for: &#x3C;names></code> every
+<p>Consultants and synthesis have <strong>no time limit by
+default</strong> (every <code>*_TIMEOUT</code> is 0). Reasoning models
+can legitimately take minutes, and a call cut off by a client timeout is
+usually still billed while its answer is lost. The invoking host decides
+when to stop waiting instead. While <code>consult_all.sh</code> waits it
+logs <code>Output: &lt;dir&gt;</code> at the start and
+<code>Still waiting after Ns for: &lt;names&gt;</code> every
 <code>WAIT_HEARTBEAT_SECONDS</code> (0 = silent), and it accepts:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table 5: Request"><table><thead><tr><th>Request</th><th>How</th><th>Effect</th></tr></thead><tbody><tr><td>Proceed</td><td><code>touch &#x3C;dir>/.proceed</code>, <code>kill -USR1 &#x3C;pid></code>, or a first Ctrl-C</td><td>Stop the current phase and continue with the answers received. During Round 1 the consultants still running are stopped and reported as <code>stopped</code>; during synthesis the synthesis is skipped.</td></tr><tr><td>Abort</td><td><code>touch &#x3C;dir>/.abort</code>, SIGTERM/SIGHUP, or a second Ctrl-C</td><td>End the run (exit 130, 143 or 129) and keep the partial output directory.</td></tr></tbody></table></div>
-<p>Stopped work ends with its whole process tree, so no consultant CLI keeps
-running. Its partial output is discarded and excluded from synthesis and cost;
-the provider may still bill what it generated. Do not stop a run with SIGKILL:
-the shell cannot clean up, so consultant CLIs would keep running. Probes keep
-short limits because they detect a dead service rather than cut paid
-generation: model inventory, auth status, <code>HEALTH_GATE_TIMEOUT</code>,
-<code>DOCTOR_LIVE_TIMEOUT</code> and the LLM classifier’s <code>CLASSIFICATION_TIMEOUT</code> (which
-falls back to pattern classification).</p>
-<p>agy can print its whole answer and then never exit (seen with agy 1.4.2, as
-a synthesizer). When agy’s output is one complete JSON object that has not
-changed for <code>AGY_EXIT_GRACE_SECONDS</code> (default 60), the run ends agy and keeps
-the answer; prose or a partial answer still waits for agy to exit. 0 disables
-this and always waits for the exit.</p>
-<pre><code class="language-bash">MAX_RETRIES=2
-RETRY_DELAY_SECONDS=5
-WAIT_HEARTBEAT_SECONDS=30
-AGY_EXIT_GRACE_SECONDS=60  # keep a complete agy answer when agy never exits
-GEMINI_TIMEOUT=0       # 0 = no limit; a positive value restores a hard limit
-CODEX_TIMEOUT=0
-MISTRAL_TIMEOUT=0
-MISTRAL_MAX_TURNS=4
-KIMI_TIMEOUT=0
-CLAUDE_TIMEOUT=0
-QWEN3_TIMEOUT=0
-QWEN3_MAX_QUALITY_TIMEOUT=0
-MINIMAX_TIMEOUT=0
-META_TIMEOUT=0
-GLM_TIMEOUT=0
-GROK_TIMEOUT=0
-GROK_MAX_TURNS=4
-DEEPSEEK_TIMEOUT=0
-DEEPSEEK_MAX_QUALITY_TIMEOUT=0
-</code></pre>
-<p><code>configure</code> migrates the fixed limits it generated through 5.1.2 (180 s per
-consultant, 240 s for Claude and synthesis, 480 s synthesis total, 600 s for
-maximum-tier Qwen/DeepSeek) to 0. A value marked <code># ai-consultants:pin</code>, or any
-other custom value, stays a hard limit.</p></article><p><a href="/docs/snapshot.json">Snapshot provenance</a> · Published npm version: 5.12.0</p></main></body></html>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table 5"><table>
+<thead>
+<tr>
+<th>Request</th>
+<th>How</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proceed</td>
+<td><code>touch &lt;dir&gt;/.proceed</code>,
+<code>kill -USR1 &lt;pid&gt;</code>, or a first Ctrl-C</td>
+<td>Stop the current phase and continue with the answers received.
+During Round 1 the consultants still running are stopped and reported as
+<code>stopped</code>; during synthesis the synthesis is skipped.</td>
+</tr>
+<tr>
+<td>Abort</td>
+<td><code>touch &lt;dir&gt;/.abort</code>, SIGTERM/SIGHUP, or a second
+Ctrl-C</td>
+<td>End the run (exit 130, 143 or 129) and keep the partial output
+directory.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Stopped work ends with its whole process tree, so no consultant CLI
+keeps running. Its partial output is discarded and excluded from
+synthesis and cost; the provider may still bill what it generated. Do
+not stop a run with SIGKILL: the shell cannot clean up, so consultant
+CLIs would keep running. Probes keep short limits because they detect a
+dead service rather than cut paid generation: model inventory, auth
+status, <code>HEALTH_GATE_TIMEOUT</code>,
+<code>DOCTOR_LIVE_TIMEOUT</code> and the LLM classifier's
+<code>CLASSIFICATION_TIMEOUT</code> (which falls back to pattern
+classification).</p>
+<p>agy can print its whole answer and then never exit (seen with agy
+1.4.2, as a synthesizer). When agy's output is one complete JSON object
+that has not changed for <code>AGY_EXIT_GRACE_SECONDS</code> (default
+60), the run ends agy and keeps the answer; prose or a partial answer
+still waits for agy to exit. 0 disables this and always waits for the
+exit.</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="va">MAX_RETRIES</span><span class="op">=</span>2</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="va">RETRY_DELAY_SECONDS</span><span class="op">=</span>5</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="va">WAIT_HEARTBEAT_SECONDS</span><span class="op">=</span>30</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="va">AGY_EXIT_GRACE_SECONDS</span><span class="op">=</span>60  <span class="co"># keep a complete agy answer when agy never exits</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="va">GEMINI_TIMEOUT</span><span class="op">=</span>0       <span class="co"># 0 = no limit; a positive value restores a hard limit</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="va">CODEX_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="va">MISTRAL_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="va">MISTRAL_MAX_TURNS</span><span class="op">=</span>4</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="va">KIMI_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="va">CLAUDE_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="va">QWEN3_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="va">QWEN3_MAX_QUALITY_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="va">MINIMAX_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="va">META_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="va">GLM_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="va">GROK_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="va">GROK_MAX_TURNS</span><span class="op">=</span>4</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="va">DEEPSEEK_TIMEOUT</span><span class="op">=</span>0</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="va">DEEPSEEK_MAX_QUALITY_TIMEOUT</span><span class="op">=</span>0</span></code></pre></div>
+<p><code>configure</code> migrates the fixed limits it generated through
+5.1.2 (180 s per consultant, 240 s for Claude and synthesis, 480 s
+synthesis total, 600 s for maximum-tier Qwen/DeepSeek) to 0. A value
+marked <code># ai-consultants:pin</code>, or any other custom value,
+stays a hard limit.</p>
+</article><p><a href="/docs/snapshot.json">Snapshot provenance</a> · Published npm version: 5.13.0</p></main></body></html>
